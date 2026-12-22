@@ -71,7 +71,7 @@ namespace Identity.Api.Controllers
             await ValidationHelper.ValidateModelAsync(dto, validator);
 
             var user = await repository.GetByPermissionKeyAsync(dto.PermissionKey,dto.SystemName);
-            if (user != null) this.FailResponse("PermissionKey exists");
+            if (user != null) return this.FailResponse("PermissionKey exists");
 
             var info = mapper.ToEntity(dto);
 
@@ -87,7 +87,7 @@ namespace Identity.Api.Controllers
             await ValidationHelper.ValidateModelAsync(dto, validator);
 
             var info = await repository.GetByIdAsync(id);
-            if (info == null) this.FailResponse("not found");
+            if (info == null) return this.FailResponse("not found");
 
             if ((!string.IsNullOrEmpty(dto.PermissionKey) || !string.IsNullOrEmpty(dto.SystemName)) && (dto.PermissionKey != info.PermissionKey || dto.SystemName != info.SystemName))
             {
@@ -117,9 +117,6 @@ namespace Identity.Api.Controllers
 
             return this.OkResponse(id);
         }
-
-
-
 
     }
 
