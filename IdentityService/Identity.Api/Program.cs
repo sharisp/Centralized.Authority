@@ -109,6 +109,7 @@ namespace Identity.Api
                 app.Urls.Add($"http://*:5016");
             }
 
+            app.UseAuthentication(); // need to confirm if needed
             app.UseAuthorization();
             /*   else
                {
@@ -117,13 +118,13 @@ namespace Identity.Api
 
                }*/
 
+            app.UseMiddleware<CustomJwtAuthMiddleware>();
             app.MapGet("/", [AllowAnonymous] () => "Hello from DotnetCore!");
             //    app.UseHttpsRedirection();
 
 
 
             app.MapControllers();
-            app.UseMiddleware<CustomJwtAuthMiddleware>();
             app.Run();
         }
     }

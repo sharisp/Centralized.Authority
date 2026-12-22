@@ -12,16 +12,16 @@ namespace Identity.Domain.Services
     public class OAuthDomainService(IOAuthHelper oAuthHelper, IOAuthRepository oAuthRepository, IUserRepository userRepository, RoleDomainService roleDomainService)
     {
 
-        public async Task<(User?,string)> OAuthLoginAsync(OAuthProviderEnum oAuthProviderEnum, string state, string code = "", string error = "")
+        public async Task<(User?, string)> OAuthLoginAsync(OAuthProviderEnum oAuthProviderEnum, string state, string code = "", string error = "")
         {
             var oauthResp = await oAuthHelper.OAuthCallBack(oAuthProviderEnum, state, code, error);
             if (oauthResp == null || oauthResp.Success == false || oauthResp.UserInfo == null)
             {
-                return (null,oauthResp?.ErrorMsg??"");
+                return (null, oauthResp?.ErrorMsg ?? "");
             }
             User? user = null;
             var oauthAccount = await oAuthRepository.GetByProviderAndProviderUserIdAsync(oAuthProviderEnum, oauthResp.UserInfo.Id);
-            
+
             if (oauthAccount == null)
             {
                 user = new User(oAuthProviderEnum.ToString() + "_" + oauthResp.UserInfo.Id, oauthResp.UserInfo.Email, "", null, oauthResp.UserInfo.Name, oauthResp.UserInfo.Name, null, true);
@@ -39,7 +39,7 @@ namespace Identity.Domain.Services
                 user = await userRepository.GetUserWithRolesByIdAsync(oauthAccount.UserId);
 
             }
-            return (user,"");
+            return (user, "");
         }
     }
 }
