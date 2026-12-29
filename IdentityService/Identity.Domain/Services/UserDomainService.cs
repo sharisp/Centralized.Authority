@@ -25,18 +25,17 @@ namespace Identity.Domain.Services
             }
             if (!existUser.CheckPassword(passWord))
             {
-                existUser.AccessFail.Fail();
+                existUser.AccessFail?.Fail();
 
                 return (null, LoginResult.PasswordError);
             }
-            if (existUser.AccessFail.CheckIfLocked())
+            if (existUser.AccessFail?.CheckIfLocked() == true)
             {
-                existUser.AccessFail.Fail();
                 return (null, LoginResult.UserLocked);
             }
 
-            existUser.AccessFail.Reset();
-
+            existUser.AccessFail?.Reset();
+            existUser.RecordSuccessfulLogin();
             return (existUser, LoginResult.Success);
         }
 

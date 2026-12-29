@@ -17,12 +17,7 @@ namespace Identity.Domain.Entity
             {
                 Reset();
             }
-            //finnaly check if still locked,after checking the passwrod
-            if (IsLocked==false)
-            {
-                AddDomainEvent(new LoginSuccessEvent(UserInfo));
-            }
-            //
+         
             return IsLocked;
         }
         public void Fail()

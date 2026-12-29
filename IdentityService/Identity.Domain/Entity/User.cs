@@ -1,11 +1,16 @@
 ﻿using Domain.SharedKernel.HelperFunctions;
 using Identity.Domain.Events;
 using Identity.Domain.ValueObject;
+using Microsoft.AspNetCore.Identity;
+using System.Security.Cryptography;
+using System.Text;
+
 
 namespace Identity.Domain.Entity
 {
     public class User : BaseAuditableEntity, IAggregateRoot
     {
+        private static readonly PasswordHasher<User> _passwordHasher = new PasswordHasher<User>();
         //For EF Core Use
         private User()
         {
@@ -26,11 +31,12 @@ namespace Identity.Domain.Entity
         public DateTimeOffset? RefreshTokenExpireAt { get; private set; }
 
         public bool IsOAuth { get; init; } = false;
-        public User(string userName, string email, string passwordHash = "", PhoneNumber? phone = null, string? nickName = null, string? realName = null, string? description = null, bool isOAuth = false)
+        public User(string userName, string email, string passwordHash, PhoneNumber? phone = null, string? nickName = null, string? realName = null, string? description = null, bool isOAuth = false)
         {
             // if (!string.IsNullOrEmpty(passwordHash))
             //{
-            PasswordHash = HashHelper.ComputeMd5Hash(passwordHash??"");
+            PasswordHash = _passwordHasher.HashPassword(this, passwordHash);
+            // PasswordHash = HashHelper.ComputeMd5Hash(passwordHash??"");
             // }
             NickName = nickName;
             UserName = userName;
@@ -46,9 +52,34 @@ namespace Identity.Domain.Entity
 
         public bool CheckPassword(string password)
         {
-            return PasswordHash == HashHelper.ComputeMd5Hash(password);
-        }
+            if (string.IsNullOrEmpty(PasswordHash))
+            {
+                return false;
+            }
+            if (IsLeagencyMD5Hash(password))
+            {
+                if (IsFixedTimeEquals(password, PasswordHash))
+                {
+                    PasswordHash = _passwordHasher.HashPassword(this, password);
+                    return true;
+                }
+            }
 
+            var result = _passwordHasher.VerifyHashedPassword(this, PasswordHash, password);
+            if (result == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                PasswordHash = _passwordHasher.HashPassword(this, password);
+            }
+            return result != PasswordVerificationResult.Failed;
+        }
+        private static bool IsLeagencyMD5Hash(string passwordHash)
+        {
+            return passwordHash.Length == 32 && passwordHash.All(Uri.IsHexDigit);
+        }
+        private bool IsFixedTimeEquals(string a, string b)
+        {
+            return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
+        }
         public void SetRefreshToken(string refreshToken, DateTimeOffset refreshTokenExpireAt)
         {
             RefreshToken = refreshToken;
@@ -62,7 +93,7 @@ namespace Identity.Domain.Entity
             {
                 return false;
             }
-            return RefreshToken == refreshToken && RefreshTokenExpireAt.HasValue && RefreshTokenExpireAt.Value > DateTimeOffset.UtcNow;
+            return IsFixedTimeEquals(RefreshToken, refreshToken) && RefreshTokenExpireAt.HasValue && RefreshTokenExpireAt.Value > DateTimeOffset.UtcNow;
         }
         public void ClearRefreshToken()
         {
@@ -97,7 +128,7 @@ namespace Identity.Domain.Entity
         }
         public void ChangePassword(string password, bool isFirst = false)
         {
-            PasswordHash = HashHelper.ComputeMd5Hash(password);
+            PasswordHash = _passwordHasher.HashPassword(this, password);
             if (isFirst == false)
             {
 
@@ -117,6 +148,11 @@ namespace Identity.Domain.Entity
             {
                 AccessFail = new UserAccessFail(this);
             }
+        }
+
+        public void RecordSuccessfulLogin()
+        {
+            AddDomainEvent(new LoginSuccessEvent(this));
         }
         public void AddRoles(List<Role> roles)
         {
