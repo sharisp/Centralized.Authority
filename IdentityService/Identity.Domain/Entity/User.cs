@@ -31,7 +31,7 @@ namespace Identity.Domain.Entity
         public DateTimeOffset? RefreshTokenExpireAt { get; private set; }
 
         public bool IsOAuth { get; init; } = false;
-        public User(string userName, string email, string passwordHash, PhoneNumber? phone = null, string? nickName = null, string? realName = null, string? description = null, bool isOAuth = false)
+        public User(string userName, string email, string passwordHash="", PhoneNumber? phone = null, string? nickName = null, string? realName = null, string? description = null, bool isOAuth = false)
         {
             // if (!string.IsNullOrEmpty(passwordHash))
             //{
@@ -131,7 +131,6 @@ namespace Identity.Domain.Entity
             PasswordHash = _passwordHasher.HashPassword(this, password);
             if (isFirst == false)
             {
-
                 AddDomainEvent(new UserUpdateEvents(this));
             }
         }
