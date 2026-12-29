@@ -56,9 +56,9 @@ namespace Identity.Domain.Entity
             {
                 return false;
             }
-            if (IsLeagencyMD5Hash(password))
+            if (IsLeagencyMD5Hash(PasswordHash))
             {
-                if (IsFixedTimeEquals(password, PasswordHash))
+                if (IsFixedTimeEquals(HashHelper.ComputeMd5Hash(password), PasswordHash))
                 {
                     PasswordHash = _passwordHasher.HashPassword(this, password);
                     return true;

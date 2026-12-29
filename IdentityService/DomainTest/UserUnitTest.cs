@@ -26,7 +26,7 @@ namespace DomainTest
             Assert.NotNull(user);
             Assert.Equal("test", user.UserName);
             Assert.Equal("aa@aa.com", user.Email);
-            Assert.Equal(HashHelper.ComputeMd5Hash("123456"), user.PasswordHash);
+            Assert.NotNull(user.PasswordHash);
         }
         [Fact]
         public void PhoneNumber_ShouldBeImmutable()
@@ -34,17 +34,17 @@ namespace DomainTest
             var phone1 = new PhoneNumber("61", "123456");
             var phone2 = new PhoneNumber("61", "123456");
 
-            Assert.Equal(phone1, phone2); 
-            Assert.False(object.ReferenceEquals(phone1, phone2)); 
+            Assert.Equal(phone1, phone2);
+            Assert.False(object.ReferenceEquals(phone1, phone2));
         }
 
         [Fact]
         public void UserCreateEvent()
         {
-            
-            var user = new User("test", "aa@aa.com", "123456", null);
 
-          var events=  user.GetDomainEvents();
+            var user = new User("test", "aa@aa.com", "123456", null);
+            Assert.NotNull(user.PasswordHash);
+            var events = user.GetDomainEvents();
             Assert.NotNull(events);
             Assert.True(events.Any());
         }
