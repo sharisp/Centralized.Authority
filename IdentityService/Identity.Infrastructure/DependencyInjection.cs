@@ -42,7 +42,6 @@ namespace Identity.Infrastructure
             services.AddScoped<PermissionRepository>();
             services.AddScoped<MenuRepository>();
             services.AddScoped<SysRepository>();
-            AppHelper.Init(configuration);
             services.AddScoped<RoleDomainService>();
             services.AddScoped<UserDomainService>();
             

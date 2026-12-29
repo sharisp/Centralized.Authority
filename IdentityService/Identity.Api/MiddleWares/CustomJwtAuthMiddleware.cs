@@ -18,7 +18,7 @@ namespace ApiAuth.Api.Middles;
 public class CustomJwtAuthMiddleware(
     RequestDelegate next,
     ILogger<CustomerExceptionMiddleware> logger,
-    IServiceScopeFactory serviceScopeFactory)
+    IServiceScopeFactory serviceScopeFactory,IConfiguration configuration)
 {
     public async Task Invoke(HttpContext context)
     {
@@ -112,7 +112,8 @@ public class CustomJwtAuthMiddleware(
 
     private bool CheckWhiteList(string url)
     {
-        var whiteList = AppHelper.ReadAppSettingsSection<List<string>>("WhiteList");
+        var whiteList = configuration.GetSection("WhiteList").Get<List<string>>() ?? new List<string>();
+        //AppHelper.ReadAppSettingsSection<List<string>>("WhiteList");
 
         if (whiteList.Count == 0) return false;
 

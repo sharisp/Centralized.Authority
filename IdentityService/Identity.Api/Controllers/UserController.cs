@@ -23,7 +23,7 @@ namespace Identity.Api.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [ApiController]
-    public class UserController(IValidator<CreateUserRequestDto> validator, UserMapper mapper, IUserRepository userRepository, IMediator mediator, PermissionHelper permissionHelper, ICurrentUser currentUser, IRoleRepository roleRepository, IValidator<ChangePwdDto> pwdValidator) : ControllerBase
+    public class UserController(IValidator<CreateUserRequestDto> validator, UserMapper mapper, IUserRepository userRepository, IMediator mediator, PermissionHelper permissionHelper, ICurrentUser currentUser, IRoleRepository roleRepository, IValidator<ChangePwdDto> pwdValidator,IConfiguration configuration) : ControllerBase
     {
 
         [HttpGet]
@@ -76,7 +76,8 @@ namespace Identity.Api.Controllers
             if (user != null) return this.FailResponse("username exists");
 
             var userinfo = mapper.ToEntity(userDto);
-            var password = AppHelper.ReadAppSetting("DefaultPassword");
+            var password = configuration.GetValue<string?>("DefaultPassword") ?? "";
+                //AppHelper.ReadAppSetting("DefaultPassword");
             userinfo.ChangePassword(password, true);
             if (userDto.RoleIds != null && userDto.RoleIds.Count > 0)
             {
