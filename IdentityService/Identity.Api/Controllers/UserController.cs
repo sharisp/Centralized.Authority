@@ -102,6 +102,10 @@ namespace Identity.Api.Controllers
 
             if (!string.IsNullOrEmpty(userDto.UserName) && userDto.UserName != user.UserName)
             {
+                if (user.IsOAuth)
+                {                    
+                    return this.FailResponse("OAuth user can not change username");
+                }
                 if ((await userRepository.GetUserByNameAsync(userDto.UserName)) != null)
                 {
                     return this.FailResponse("user name already exists");
@@ -139,6 +143,10 @@ namespace Identity.Api.Controllers
             {
 
                 return this.FailResponse("wrong password");
+            }
+            if (user.IsOAuth)
+            {
+                return this.FailResponse("OAuth user can not change password");
             }
             user.ChangePassword(changePwdDto.NewPassword);
 
